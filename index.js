@@ -1,3 +1,12 @@
+// Load local environment settings when .env exists; production can inject env vars directly.
+const _envFilePath = require("node:path").join(__dirname, ".env");
+if (require("node:fs").existsSync(_envFilePath)) {
+    if (typeof process.loadEnvFile !== "function") {
+        throw new Error("Loading .env requires Node.js 20.12 or newer");
+    }
+    process.loadEnvFile(_envFilePath);
+}
+
 // ── DNS reliability patch (must run before net.js loads) ──
 // The system resolver (resolv.conf) is flaky on this network and throws
 // EAI_AGAIN during WebSocket connects. Route all socket lookups through
